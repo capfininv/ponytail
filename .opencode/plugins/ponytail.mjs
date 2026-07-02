@@ -43,8 +43,9 @@ function writeMode(mode) {
 }
 
 export function parseCommandFile(filePath) {
-  const content = fs.readFileSync(filePath, 'utf8');
-  // Tolerate CRLF: a Windows checkout (autocrlf) delivers \r\n, npm ships \n.
+  const content = fs.readFileSync(filePath, 'utf8').replace(/^\uFEFF/, '');
+  // Tolerate a leading UTF-8 BOM and CRLF: Windows-saved/checkouts can deliver
+  // either, while npm normally ships plain LF.
   const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
   if (!match) return null;
   const description = match[1].match(/description:\s*(.+)/)?.[1]?.trim();

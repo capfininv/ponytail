@@ -74,6 +74,12 @@ test('parseCommandFile reads frontmatter description + body, LF and CRLF', () =>
   assert.deepEqual(parseCommandFile(crlf), { description: 'do a thing', template: 'the template body' });
 });
 
+test('parseCommandFile reads frontmatter after a UTF-8 BOM', () => {
+  const bom = path.join(tmp, 'cmd-bom.md');
+  fs.writeFileSync(bom, '\uFEFF---\ndescription: do a thing\n---\n\nthe template body\n');
+  assert.deepEqual(parseCommandFile(bom), { description: 'do a thing', template: 'the template body' });
+});
+
 test('parseCommandFile returns null when there is no frontmatter', () => {
   const bare = path.join(tmp, 'cmd-bare.md');
   fs.writeFileSync(bare, 'no frontmatter here\n');

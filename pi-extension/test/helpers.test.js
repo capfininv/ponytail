@@ -22,6 +22,11 @@ test("parsePonytailCommand parses modes, status, and default subcommand", () => 
   assert.deepEqual(parsePonytailCommand("default lite", "full"), { type: "set-default", mode: "lite" });
 });
 
+test("parsePonytailCommand normalizes case and surrounding whitespace", () => {
+  assert.deepEqual(parsePonytailCommand(" \tULTRA\n", "full"), { type: "set-mode", mode: "ultra" });
+  assert.deepEqual(parsePonytailCommand("\nDEFAULT\tLite  ", "full"), { type: "set-default", mode: "lite" });
+});
+
 test("resolveSessionMode prefers latest persisted session mode", () => {
   const entries = [
     { type: "custom", customType: "ponytail-mode", data: { mode: "lite" } },
@@ -29,6 +34,16 @@ test("resolveSessionMode prefers latest persisted session mode", () => {
   ];
 
   assert.equal(resolveSessionMode(entries, "full"), "ultra");
+});
+
+test("resolveSessionMode skips invalid newer mode entries", () => {
+  const entries = [
+    { type: "custom", customType: "ponytail-mode", data: { mode: "lite" } },
+    { type: "custom", customType: "ponytail-mode", data: { mode: "not-a-mode" } },
+    { type: "custom", customType: "other-entry", data: { mode: "ultra" } },
+  ];
+
+  assert.equal(resolveSessionMode(entries, "full"), "lite");
 });
 
 test("resolveSessionMode returns fallback when entries is not an array", () => {
