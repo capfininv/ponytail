@@ -75,6 +75,16 @@ assert.equal(output.systemMessage, 'PONYTAIL:LITE');
 result = run(
   'ponytail-mode-tracker.js',
   codexEnv,
+  '\uFEFF' + JSON.stringify({ prompt: '@ponytail ultra' }),
+);
+assert.equal(result.status, 0, result.stderr);
+assert.equal(fs.readFileSync(codexState, 'utf8'), 'ultra');
+output = JSON.parse(result.stdout);
+assert.equal(output.systemMessage, 'PONYTAIL:ULTRA');
+
+result = run(
+  'ponytail-mode-tracker.js',
+  codexEnv,
   JSON.stringify({ prompt: 'normal mode' }),
 );
 assert.equal(result.status, 0, result.stderr);
